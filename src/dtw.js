@@ -14,8 +14,9 @@ function dist(a, b) {
 // Subsequence DTW: find where `query` (a short phrase) best fits anywhere
 // inside `series` (a whole clip). Start and end in `series` are free.
 // Returns { cost, start, end } where cost is averaged over the query length
-// so phrases of different lengths are comparable.
-export function subsequenceDTW(query, series) {
+// so phrases of different lengths are comparable. maxStretch limits how much
+// faster or slower the match may be danced (2 = half to double speed).
+export function subsequenceDTW(query, series, { maxStretch = 2 } = {}) {
   const m = query.length;
   const n = series.length;
   if (m === 0 || n === 0) return { cost: Infinity, start: -1, end: -1 };
@@ -43,8 +44,17 @@ export function subsequenceDTW(query, series) {
     [prevD, curD] = [curD, prevD];
     [prevS, curS] = [curS, prevS];
   }
-  let end = 0;
-  for (let j = 1; j < n; j++) if (prevD[j] < prevD[end]) end = j;
+  // Only accept matches between half and double the query's length. Without
+  // this, DTW can squeeze a 3 second phrase onto a fraction of a second of
+  // the other clip by repeating a few frames, which makes unrelated
+  // choreography look similar.
+  let end = -1;
+  for (let j = 0; j < n; j++) {
+    const len = j - prevS[j] + 1;
+    if (len < m / maxStretch || len > m * maxStretch) continue;
+    if (end < 0 || prevD[j] < prevD[end]) end = j;
+  }
+  if (end < 0) return { cost: Infinity, start: -1, end: -1 };
   return { cost: prevD[end] / m, start: prevS[end], end };
 }
 

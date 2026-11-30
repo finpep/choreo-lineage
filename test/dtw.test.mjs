@@ -54,3 +54,12 @@ test('features: right angle at the elbow is 0.5, missing frames are filled', () 
   assert.ok(Math.abs(first[0] - 0.5) < 1e-9);
   assert.deepEqual(second, first);
 });
+
+test('does not squeeze a phrase onto a much shorter stretch', () => {
+  const query = dance(30, 5);
+  // The series holds the phrase only at 4x speed, which is outside the limit.
+  const fast = query.filter((_, i) => i % 4 === 0);
+  const series = [...dance(40, 8), ...fast, ...dance(40, 9)];
+  const m = subsequenceDTW(query, series);
+  assert.ok(m.end - m.start + 1 >= 15, `matched only ${m.end - m.start + 1} frames`);
+});
