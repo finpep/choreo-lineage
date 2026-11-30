@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Choreo Lineage: phrase match</title>
+  <style>
+    :root { color-scheme: light dark; --muted: #777; }
+    body { font: 15px/1.5 system-ui, sans-serif; max-width: 1100px; margin: 0 auto; padding: 16px; }
+    h1 { font-size: 20px; margin: 0 0 4px; }
+    .muted { color: var(--muted); }
+    .clips { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 16px 0; }
+    @media (max-width: 700px) { .clips { grid-template-columns: 1fr; } }
+    .stage { position: relative; background: #111; aspect-ratio: 16 / 9; }
+    .stage video, .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .stage canvas { pointer-events: none; }
+    .controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+    button { font: inherit; padding: 6px 14px; }
+    #curve { width: 100%; height: 120px; display: block; margin-top: 8px; }
+    .score { font-size: 17px; margin-bottom: 0; }
+  </style>
+</head>
+<body>
+  <h1>Phrase match</h1>
+  <p class="muted">Load two dance clips. The page finds the short phrase in clip A that most closely matches part of clip B. Everything runs in your browser; no video is uploaded anywhere.</p>
+
+  <div class="clips">
+    <div>
+      <label>Clip A <input type="file" id="fileA" accept="video/*"></label>
+      <div class="stage"><video id="videoA" controls muted playsinline></video><canvas id="canvasA"></canvas></div>
+    </div>
+    <div>
+      <label>Clip B <input type="file" id="fileB" accept="video/*"></label>
+      <div class="stage"><video id="videoB" controls muted playsinline></video><canvas id="canvasB"></canvas></div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <label>Phrase length <select id="windowSec">
+      <option value="2">2 s</option>
+      <option value="3" selected>3 s</option>
+      <option value="4">4 s</option>
+    </select></label>
+    <button id="analyze" disabled>Find matching phrase</button>
+    <button id="playMatch" disabled>Play matched phrase</button>
+    <button id="stopLoop">Stop</button>
+    <label><input type="checkbox" id="showSkeleton" checked> Show skeleton</label>
+    <span id="status" class="muted"></span>
+  </div>
+
+  <div id="result"></div>
+  <canvas id="curve"></canvas>
+
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>
